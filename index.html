@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="我的小日子">
+<title>🌸 我的小日子</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#FFF8F9;color:#2d2d2d;min-height:100vh;}
+.app{max-width:680px;margin:0 auto;padding:1rem;}
+.header{text-align:center;padding:1.2rem 0 1rem;}
+.header h1{font-size:22px;font-weight:600;color:#993556;}
+.header p{font-size:13px;color:#aaa;margin-top:3px;}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.2rem;}
+.nb{padding:7px 14px;border-radius:20px;border:1px solid #F4C0D1;background:transparent;font-size:13px;cursor:pointer;color:#bb6688;transition:all .15s;white-space:nowrap;}
+.nb.active{background:#FBEAF0;color:#993556;font-weight:500;}
+.sec{display:none;}.sec.active{display:block;}
+.card{background:#fff;border:1px solid #F4C0D1;border-radius:16px;padding:1rem 1.2rem;margin-bottom:.9rem;box-shadow:0 1px 4px rgba(211,83,126,.06);}
+.ct{font-size:14px;font-weight:500;color:#993556;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+label{font-size:12px;color:#999;display:block;margin-bottom:3px;}
+input[type=text],input[type=time],input[type=number],input[type=date],textarea,select{width:100%;font-size:13px;padding:8px 10px;border:1px solid #F4C0D1;border-radius:10px;outline:none;background:#fff;color:#333;-webkit-appearance:none;}
+input:focus,textarea:focus{border-color:#D4537E;}
+textarea{resize:vertical;min-height:60px;line-height:1.5;}
+.mood-row{display:flex;gap:8px;flex-wrap:wrap;}
+.mc{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.mb{width:42px;height:42px;border-radius:50%;border:2px solid transparent;background:#FFF0F5;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.mb.sel{border-color:#ED93B1;background:#FBEAF0;}
+.ml{font-size:10px;color:#bbb;text-align:center;width:42px;}
+.pbrow{display:flex;gap:7px;flex-wrap:wrap;}
+.pb{padding:6px 12px;border-radius:20px;border:1px solid #F4C0D1;background:transparent;font-size:12px;cursor:pointer;color:#bb6688;}
+.pb.sel{background:#FBEAF0;border-color:#D4537E;color:#993556;font-weight:500;}
+.save-btn{width:100%;padding:11px;background:linear-gradient(135deg,#F4C0D1,#ED93B1);border:none;color:#fff;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;margin-top:.5rem;letter-spacing:.5px;transition:opacity .15s;}
+.save-btn:hover{opacity:.88;}
+.notice{font-size:12px;color:#bb6688;background:#FFF0F5;border-radius:10px;padding:8px 12px;margin-bottom:.9rem;border:1px solid #F4C0D1;}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:.9rem;}
+.sc{background:#fff;border:1px solid #F4C0D1;border-radius:14px;padding:.9rem;text-align:center;}
+.sn{font-size:24px;font-weight:600;color:#993556;}
+.sl{font-size:11px;color:#bbb;margin-top:2px;}
+.export-btn{padding:8px 15px;background:#fff;border:1px solid #F4C0D1;border-radius:10px;font-size:13px;cursor:pointer;color:#bb6688;display:inline-flex;align-items:center;gap:5px;}
+.hi{border-bottom:1px solid #FFF0F5;padding:10px 0;}
+.hi:last-child{border-bottom:none;}
+.hd{font-size:11px;color:#ccc;margin-bottom:3px;}
+.tag{font-size:11px;padding:2px 8px;border-radius:10px;background:#FFF0F5;color:#bb6688;display:inline-block;margin:2px 2px 0 0;}
+.tag.ok{background:#EAF3DE;color:#3B6D11;}
+.tag.warn{background:#FAEEDA;color:#854F0B;}
+.tag.tip{background:#E6F1FB;color:#185FA5;}
+.empty{text-align:center;padding:1.5rem;color:#ccc;font-size:13px;}
+.cycle-card{background:linear-gradient(135deg,#FBEAF0,#FFF0F5);border:1px solid #F4C0D1;border-radius:16px;padding:1rem 1.2rem;margin-bottom:.9rem;}
+.cycle-title{font-size:13px;font-weight:600;color:#993556;margin-bottom:10px;}
+.cycle-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.ci{background:rgba(255,255,255,.8);border-radius:10px;padding:8px 10px;}
+.ci-label{font-size:10px;color:#D4537E;margin-bottom:2px;}
+.ci-val{font-size:12px;font-weight:600;color:#993556;line-height:1.4;}
+.ci-sub{font-size:10px;color:#D4537E;margin-top:2px;}
+.phase-badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;background:#FBEAF0;color:#993556;margin-left:6px;}
+.meal-row{display:grid;grid-template-columns:1fr 75px;gap:8px;align-items:end;margin-bottom:8px;}
+.kcal-total{background:#FFF0F5;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:4px;}
+.kcal-num{font-size:18px;font-weight:600;color:#993556;}
+.nutrition-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;}
+.ntag{font-size:11px;padding:3px 9px;border-radius:10px;}
+.ntag.warn{background:#FAEEDA;color:#854F0B;}
+.ntag.ok{background:#EAF3DE;color:#3B6D11;}
+.ntag.tip{background:#E6F1FB;color:#185FA5;}
+.rec-box{background:#EAF3DE;border-radius:10px;padding:9px 12px;margin-top:8px;font-size:12px;color:#3B6D11;line-height:1.6;}
+.future-item{padding:10px 0;border-bottom:1px solid #FFF0F5;}
+.future-item:last-child{border-bottom:none;}
+.future-label{font-size:12px;font-weight:500;color:#993556;margin-bottom:5px;}
+@media(max-width:480px){
+  .cycle-row{grid-template-columns:1fr 1fr;}
+  .row2{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>🌸 我的小日子</h1>
+    <p id="today-date"></p>
+  </div>
+
+  <div class="nav">
+    <button class="nb active" onclick="showSec('record',this)">✏️ 今日记录</button>
+    <button class="nb" onclick="showSec('food',this)">🥗 饮食管理</button>
+    <button class="nb" onclick="showSec('cycle',this)">🌸 生理周期</button>
+    <button class="nb" onclick="showSec('history',this)">📅 历史</button>
+    <button class="nb" onclick="showSec('stats',this)">📊 统计</button>
+  </div>
+
+  <div class="notice">💾 数据存于本设备浏览器，可在"统计"页导出备份，换设备后导入恢复。</div>
+
+  <!-- 今日记录 -->
+  <div class="sec active" id="sec-record">
+    <div class="card">
+      <div class="ct">🕐 作息时间</div>
+      <div class="row2">
+        <div><label>起床时间</label><input type="time" id="wake-time"></div>
+        <div><label>入睡时间</label><input type="time" id="sleep-time"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">💭 今日心情</div>
+      <div class="mood-row">
+        <div class="mc"><button class="mb" data-mood="😄" onclick="selMood(this)">😄</button><div class="ml">开心</div></div>
+        <div class="mc"><button class="mb" data-mood="🙂" onclick="selMood(this)">🙂</button><div class="ml">平静</div></div>
+        <div class="mc"><button class="mb" data-mood="😌" onclick="selMood(this)">😌</button><div class="ml">放松</div></div>
+        <div class="mc"><button class="mb" data-mood="😔" onclick="selMood(this)">😔</button><div class="ml">低落</div></div>
+        <div class="mc"><button class="mb" data-mood="😰" onclick="selMood(this)">😰</button><div class="ml">焦虑</div></div>
+        <div class="mc"><button class="mb" data-mood="😤" onclick="selMood(this)">😤</button><div class="ml">烦躁</div></div>
+        <div class="mc"><button class="mb" data-mood="😴" onclick="selMood(this)">😴</button><div class="ml">疲惫</div></div>
+      </div>
+      <div style="margin-top:10px;"><label>心情备注</label><textarea id="mood-note" placeholder="今天感觉怎么样？有什么想说的..."></textarea></div>
+    </div>
+    <div class="card">
+      <div class="ct">🏃 今日活动</div>
+      <div><label>主要活动</label><input type="text" id="activities" placeholder="上课、见朋友、工作..."></div>
+      <div style="margin-top:8px;"><label>运动情况</label><input type="text" id="exercise" placeholder="跑步30分钟、瑜伽1小时..."></div>
+    </div>
+    <div class="card">
+      <div class="ct">🌸 生理期状态</div>
+      <div class="pbrow" id="period-row">
+        <button class="pb sel" data-period="none" onclick="selPeriod(this)">无</button>
+        <button class="pb" data-period="start" onclick="selPeriod(this)">开始</button>
+        <button class="pb" data-period="mid" onclick="selPeriod(this)">经期中</button>
+        <button class="pb" data-period="end" onclick="selPeriod(this)">结束</button>
+        <button class="pb" data-period="pain" onclick="selPeriod(this)">痛经</button>
+        <button class="pb" data-period="pms" onclick="selPeriod(this)">经前不适</button>
+      </div>
+      <div style="margin-top:8px;"><label>身体感受</label><textarea id="body-note" placeholder="头痛、腰酸、精力如何..." style="min-height:45px;"></textarea></div>
+    </div>
+    <div class="card">
+      <div class="ct">📝 今日小结</div>
+      <textarea id="daily-note" placeholder="今天有什么值得记录的事、感悟或心愿..."></textarea>
+    </div>
+    <button class="save-btn" onclick="saveRecord()">保存今日记录 ✨</button>
+  </div>
+
+  <!-- 饮食管理 -->
+  <div class="sec" id="sec-food">
+    <div class="card">
+      <div class="ct">🥗 今日饮食记录</div>
+      <div id="meals-container"></div>
+      <div class="kcal-total">
+        <span style="font-size:13px;color:#bb6688;">今日总热量</span>
+        <span class="kcal-num" id="total-kcal">0 千卡</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">🌿 营养分析 & 建议</div>
+      <div id="nutrition-output"><div class="empty">记录饮食后自动分析营养情况 🌱</div></div>
+    </div>
+    <button class="save-btn" onclick="saveFoodRecord()">保存饮食记录 ✨</button>
+  </div>
+
+  <!-- 生理周期 -->
+  <div class="sec" id="sec-cycle">
+    <div id="cycle-prediction"></div>
+    <div class="card">
+      <div class="ct">⚙️ 周期设置</div>
+      <div class="row2">
+        <div><label>上次来潮日期</label><input type="date" id="last-period-date"></div>
+        <div><label>平均周期天数</label><input type="number" id="cycle-days" value="28" min="21" max="40"></div>
+      </div>
+      <div class="row2" style="margin-top:8px;">
+        <div><label>经期持续天数</label><input type="number" id="period-duration" value="5" min="2" max="10"></div>
+        <div><label>黄体期天数</label><input type="number" id="luteal-days" value="14" min="10" max="16"></div>
+      </div>
+      <button class="save-btn" onclick="saveCycleSettings()" style="margin-top:10px;">计算周期预测 🌸</button>
+    </div>
+    <div class="card">
+      <div class="ct">📅 未来3个月预测</div>
+      <div id="cycle-future"><div class="empty">设置周期信息后查看预测 🌱</div></div>
+    </div>
+  </div>
+
+  <!-- 历史 -->
+  <div class="sec" id="sec-history">
+    <div class="card" id="history-list"><div class="empty">还没有记录，去今日记录填写吧 🌱</div></div>
+  </div>
+
+  <!-- 统计 -->
+  <div class="sec" id="sec-stats">
+    <div class="stat-grid">
+      <div class="sc"><div class="sn" id="st-days">0</div><div class="sl">记录天数</div></div>
+      <div class="sc"><div class="sn" id="st-mood">-</div><div class="sl">最多心情</div></div>
+      <div class="sc"><div class="sn" id="st-period">0</div><div class="sl">生理期天数</div></div>
+      <div class="sc"><div class="sn" id="st-sleep">-</div><div class="sl">平均入睡</div></div>
+    </div>
+    <div class="card">
+      <div class="ct">近7天心情</div>
+      <div id="mood-chart" style="display:flex;gap:12px;flex-wrap:wrap;padding:6px 0;"></div>
+    </div>
+    <div style="margin-top:.8rem;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="export-btn" onclick="exportData()">📥 导出备份</button>
+      <button class="export-btn" onclick="document.getElementById('imp-file').click()">📤 导入备份</button>
+      <input type="file" id="imp-file" accept=".json" style="display:none" onchange="handleImport(event)">
+    </div>
+  </div>
+</div>
+
+<script>
+const SKEY='mld-v2';
+let selMoodVal='',selPeriodVal='none';
+
+const MEALS=[
+  {id:'breakfast',label:'🌅 早餐',placeholder:'燕麦粥、鸡蛋、牛奶...'},
+  {id:'lunch',label:'☀️ 午餐',placeholder:'米饭、鸡胸肉、西兰花...'},
+  {id:'dinner',label:'🌙 晚餐',placeholder:'面条、豆腐、蔬菜...'},
+  {id:'snack',label:'🍎 加餐',placeholder:'水果、坚果、酸奶...'},
+  {id:'water',label:'💧 饮水',placeholder:'几杯水、饮料...'}
+];
+
+const FOOD_KCAL={
+  '米饭':130,'面条':110,'面包':265,'燕麦':389,'馒头':221,'粥':50,'饺子':280,'包子':220,
+  '鸡胸肉':165,'牛肉':250,'猪肉':290,'鱼':100,'虾':85,'鸡蛋':155,'豆腐':76,
+  '牛奶':61,'酸奶':100,'豆浆':33,
+  '西兰花':34,'菠菜':23,'胡萝卜':41,'番茄':18,'黄瓜':16,'沙拉':80,
+  '苹果':52,'香蕉':89,'橙子':47,'葡萄':69,
+  '坚果':600,'花生':567,'核桃':654
+};
+
+function getData(){try{return JSON.parse(localStorage.getItem(SKEY)||'{}')}catch(e){return{}}}
+function saveData(d){localStorage.setItem(SKEY,JSON.stringify(d))}
+function getTodayKey(){return new Date().toISOString().slice(0,10)}
+
+function showSec(name,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='history')renderHistory();
+  if(name==='stats')renderStats();
+  if(name==='food')renderMeals();
+  if(name==='cycle')renderCycle();
+}
+
+function selMood(btn){
+  document.querySelectorAll('.mb').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');selMoodVal=btn.dataset.mood;
+}
+function selPeriod(btn){
+  document.querySelectorAll('.pb').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');selPeriodVal=btn.dataset.period;
+}
+
+function saveRecord(){
+  const d=getData();const key=getTodayKey();
+  if(!d.records)d.records={};
+  d.records[key]=Object.assign(d.records[key]||{},{
+    date:key,
+    wake:document.getElementById('wake-time').value,
+    sleep:document.getElementById('sleep-time').value,
+    mood:selMoodVal,
+    moodNote:document.getElementById('mood-note').value,
+    activities:document.getElementById('activities').value,
+    exercise:document.getElementById('exercise').value,
+    period:selPeriodVal,
+    bodyNote:document.getElementById('body-note').value,
+    dailyNote:document.getElementById('daily-note').value
+  });
+  saveData(d);flash('#sec-record .save-btn','✓ 已保存！','保存今日记录 ✨');
+}
+
+function renderMeals(){
+  const d=getData();const key=getTodayKey();
+  const food=(d.records&&d.records[key]&&d.records[key].food)||{};
+  document.getElementById('meals-container').innerHTML=MEALS.map(m=>`
+    <div class="meal-row">
+      <div><label>${m.label}</label><input type="text" id="meal-${m.id}" placeholder="${m.placeholder}" value="${food[m.id]||''}" oninput="calcKcal()"></div>
+      <div><label>千卡</label><input type="number" id="kcal-${m.id}" placeholder="估算" value="${food['kcal_'+m.id]||''}" oninput="calcKcal()" min="0"></div>
+    </div>
+  `).join('');
+  calcKcal();
+}
+
+function estimateKcal(text){
+  if(!text)return 0;
+  let total=0;
+  Object.entries(FOOD_KCAL).forEach(([food,kcal])=>{if(text.includes(food))total+=kcal;});
+  return total||Math.round(text.length*12);
+}
+
+function calcKcal(){
+  let total=0;
+  MEALS.forEach(m=>{
+    const tv=document.getElementById('meal-'+m.id);
+    const kv=document.getElementById('kcal-'+m.id);
+    if(tv&&kv){
+      if(!kv.value&&tv.value){const est=estimateKcal(tv.value);if(est>0)kv.placeholder=est+'(估)';}
+      total+=Number(kv.value)||0;
+    }
+  });
+  document.getElementById('total-kcal').textContent=total+' 千卡';
+  analyzeNutrition(total);
+}
+
+function analyzeNutrition(total){
+  const allFood=MEALS.map(m=>{const el=document.getElementById('meal-'+m.id);return el?el.value:'';}).join(' ');
+  const out=document.getElementById('nutrition-output');
+  if(!allFood.trim()){out.innerHTML='<div class="empty">记录饮食后自动分析营养情况 🌱</div>';return;}
+  const has=n=>allFood.includes(n);
+  const warnings=[],tips=[],ok=[];
+  if(!(has('鸡')||has('牛')||has('猪')||has('鱼')||has('虾')||has('蛋')||has('豆')||has('肉')))warnings.push('蛋白质不足，建议补充鸡蛋、豆腐或瘦肉');
+  else ok.push('蛋白质 ✓');
+  if(!(has('菜')||has('菠菜')||has('西兰花')||has('番茄')||has('黄瓜')||has('胡萝卜')||has('沙拉')))warnings.push('蔬菜不足，建议加入深色蔬菜');
+  else ok.push('蔬菜 ✓');
+  if(!(has('苹果')||has('香蕉')||has('橙')||has('葡萄')||has('水果')))tips.push('可加一份水果补充维生素C');
+  if(!(has('饭')||has('面')||has('粥')||has('燕麦')||has('包')||has('饺')||has('面包')))warnings.push('主食不足，适量碳水有助于维持精力');
+  else ok.push('主食 ✓');
+  if(!(has('奶')||has('酸奶')))tips.push('建议每天一杯牛奶或酸奶，补充钙质');
+  if(!(has('水')||has('茶')))warnings.push('别忘了喝水！建议每天1500-2000ml');
+  const d=getData();const key=getTodayKey();
+  const exercise=(d.records&&d.records[key]&&d.records[key].exercise)||'';
+  let exRec='';
+  if(total>2000&&!exercise)exRec='今日热量较高，可以考虑散步30分钟或轻度有氧运动 🚶';
+  else if(total<1200&&total>0)exRec='今日热量偏低，建议不要做高强度运动，好好补充能量 🌿';
+  else if(total>0)exRec='热量适中，配合有氧运动（快走、跳绳）保持活力 💪';
+  out.innerHTML=`
+    <div class="nutrition-tags">
+      ${ok.map(t=>`<span class="ntag ok">${t}</span>`).join('')}
+      ${warnings.map(t=>`<span class="ntag warn">⚠ ${t}</span>`).join('')}
+      ${tips.map(t=>`<span class="ntag tip">💡 ${t}</span>`).join('')}
+    </div>
+    ${exRec?`<div class="rec-box">${exRec}</div>`:''}
+  `;
+}
+
+function saveFoodRecord(){
+  const d=getData();const key=getTodayKey();
+  if(!d.records)d.records={};if(!d.records[key])d.records[key]={date:key};
+  const food={};
+  MEALS.forEach(m=>{
+    const tv=document.getElementById('meal-'+m.id);
+    const kv=document.getElementById('kcal-'+m.id);
+    if(tv)food[m.id]=tv.value;if(kv)food['kcal_'+m.id]=kv.value;
+  });
+  d.records[key].food=food;saveData(d);
+  flash('#sec-food .save-btn','✓ 已保存！','保存饮食记录 ✨');
+}
+
+function saveCycleSettings(){
+  const d=getData();
+  d.cycle={
+    lastPeriod:document.getElementById('last-period-date').value,
+    cycleDays:Number(document.getElementById('cycle-days').value)||28,
+    periodDuration:Number(document.getElementById('period-duration').value)||5,
+    lutealDays:Number(document.getElementById('luteal-days').value)||14
+  };
+  saveData(d);renderCycle();
+}
+
+function renderCycle(){
+  const d=getData();const cs=d.cycle;
+  const predEl=document.getElementById('cycle-prediction');
+  const futureEl=document.getElementById('cycle-future');
+  if(cs&&cs.lastPeriod){
+    document.getElementById('last-period-date').value=cs.lastPeriod;
+    document.getElementById('cycle-days').value=cs.cycleDays||28;
+    document.getElementById('period-duration').value=cs.periodDuration||5;
+    document.getElementById('luteal-days').value=cs.lutealDays||14;
+  }
+  if(!cs||!cs.lastPeriod){predEl.innerHTML='<div class="notice">请填写上次来潮日期和周期信息，点击计算。</div>';futureEl.innerHTML='';return;}
+  const last=new Date(cs.lastPeriod);
+  const cycle=cs.cycleDays||28,duration=cs.periodDuration||5,luteal=cs.lutealDays||14;
+  const today=new Date();today.setHours(0,0,0,0);
+  const addDays=(date,n)=>{const d=new Date(date);d.setDate(d.getDate()+n);return d;};
+  const fmt=date=>date.toLocaleDateString('zh-CN',{month:'long',day:'numeric'});
+  let nextStart=new Date(last);
+  while(nextStart<=today)nextStart=addDays(nextStart,cycle);
+  const ovulation=addDays(nextStart,-luteal);
+  const fertileStart=addDays(ovulation,-5),fertileEnd=addDays(ovulation,1);
+  const nextEnd=addDays(nextStart,duration-1);
+  const daysUntil=Math.round((nextStart-today)/(1000*60*60*24));
+  const dayInCycle=Math.round((today-last)/(1000*60*60*24))%cycle;
+  let phaseText='',phaseBadge='';
+  if(dayInCycle<duration){phaseText='月经期';phaseBadge='🌸';}
+  else if(dayInCycle<cycle-luteal-5){phaseText='卵泡期';phaseBadge='🌱';}
+  else if(dayInCycle<cycle-luteal+2){phaseText='排卵期';phaseBadge='🌟';}
+  else{phaseText='黄体期';phaseBadge='🍂';}
+  predEl.innerHTML=`
+    <div class="cycle-card">
+      <div class="cycle-title">当前状态 <span class="phase-badge">${phaseBadge} ${phaseText}</span></div>
+      <div class="cycle-row">
+        <div class="ci"><div class="ci-label">下次来潮</div><div class="ci-val">${fmt(nextStart)}</div><div class="ci-sub">${daysUntil>0?'还有'+daysUntil+'天':'今天'}</div></div>
+        <div class="ci"><div class="ci-label">预计结束</div><div class="ci-val">${fmt(nextEnd)}</div><div class="ci-sub">共${duration}天</div></div>
+        <div class="ci"><div class="ci-label">排卵日</div><div class="ci-val">${fmt(ovulation)}</div><div class="ci-sub">易孕${fmt(fertileStart)}起</div></div>
+      </div>
+    </div>`;
+  const future=[];let s=new Date(nextStart);
+  for(let i=0;i<3;i++){
+    const e=addDays(s,duration-1),ov=addDays(s,-luteal),fs=addDays(ov,-5),fe=addDays(ov,1);
+    future.push({start:s,end:e,ovulation:ov,fertileStart:fs,fertileEnd:fe});s=addDays(s,cycle);
+  }
+  futureEl.innerHTML=future.map((f,i)=>`
+    <div class="future-item">
+      <div class="future-label">第${['一','二','三'][i]}个周期</div>
+      <div>
+        <span class="tag">🌸 ${fmt(f.start)} – ${fmt(f.end)}</span>
+        <span class="tag ok">🌟 排卵 ${fmt(f.ovulation)}</span>
+        <span class="tag tip">易孕 ${fmt(f.fertileStart)}–${fmt(f.fertileEnd)}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderHistory(){
+  const d=getData();
+  const records=d.records?Object.values(d.records).sort((a,b)=>b.date.localeCompare(a.date)):[];
+  const el=document.getElementById('history-list');
+  if(!records.length){el.innerHTML='<div class="empty">还没有记录，去今日记录填写吧 🌱</div>';return;}
+  const pMap={none:'',start:'🌸初来',mid:'🌸经期中',end:'🌸结束',pain:'💊痛经',pms:'😮‍💨经前'};
+  el.innerHTML=records.slice(0,30).map(r=>{
+    const food=r.food||{};
+    const totalK=MEALS.reduce((s,m)=>s+(Number(food['kcal_'+m.id])||0),0);
+    return `<div class="hi">
+      <div class="hd">${r.date}</div>
+      <div style="font-size:13px;color:#555;">${r.mood||''} ${r.moodNote||r.activities||''}</div>
+      <div style="margin-top:4px;">
+        ${r.wake?`<span class="tag">起 ${r.wake}</span>`:''}
+        ${r.sleep?`<span class="tag">睡 ${r.sleep}</span>`:''}
+        ${r.mood?`<span class="tag">${r.mood}</span>`:''}
+        ${r.period&&r.period!=='none'?`<span class="tag">${pMap[r.period]}</span>`:''}
+        ${totalK>0?`<span class="tag">🍽 ${totalK}千卡</span>`:''}
+        ${r.exercise?`<span class="tag">🏃 ${r.exercise}</span>`:''}
+      </div>
+      ${r.dailyNote?`<div style="font-size:11px;color:#bbb;margin-top:4px;">${r.dailyNote}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderStats(){
+  const d=getData();
+  const records=d.records?Object.values(d.records):[];
+  document.getElementById('st-days').textContent=records.length;
+  const moods=records.map(r=>r.mood).filter(Boolean);
+  if(moods.length){const f={};moods.forEach(m=>f[m]=(f[m]||0)+1);document.getElementById('st-mood').textContent=Object.entries(f).sort((a,b)=>b[1]-a[1])[0][0];}
+  document.getElementById('st-period').textContent=records.filter(r=>r.period&&r.period!=='none').length;
+  const sleeps=records.map(r=>r.sleep).filter(Boolean);
+  if(sleeps.length){
+    const avg=sleeps.map(t=>{const[h,m]=t.split(':').map(Number);return h*60+m;});
+    const am=Math.round(avg.reduce((a,b)=>a+b,0)/avg.length);
+    document.getElementById('st-sleep').textContent=Math.floor(am/60)+':'+String(am%60).padStart(2,'0');
+  }
+  const recent=records.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).reverse();
+  document.getElementById('mood-chart').innerHTML=recent.map(r=>`<div style="text-align:center;"><div style="font-size:22px;">${r.mood||'○'}</div><div style="font-size:10px;color:#ccc;">${r.date.slice(5)}</div></div>`).join('');
+}
+
+function exportData(){
+  const data=getData();
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='我的小日子_'+getTodayKey()+'.json';a.click();URL.revokeObjectURL(url);
+}
+
+function handleImport(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const imp=JSON.parse(ev.target.result);const cur=getData();
+      if(imp.records&&cur.records)Object.assign(cur.records,imp.records);
+      else if(imp.records)cur.records=imp.records;
+      if(imp.cycle)cur.cycle=imp.cycle;
+      saveData(cur);alert('导入成功！');renderHistory();
+    }catch(err){alert('导入失败，请检查文件格式');}
+  };
+  reader.readAsText(file);
+}
+
+function flash(sel,msg,orig){
+  const btn=document.querySelector(sel);if(!btn)return;
+  btn.textContent=msg;setTimeout(()=>btn.textContent=orig,1500);
+}
+
+document.getElementById('today-date').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+</script>
+</body>
+</html>
